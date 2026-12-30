@@ -8,8 +8,6 @@
 
 itch：https://sdsds222.itch.io/big-belly-simulator
 
-GitHub：https://github.com/sdsds222/bigbelly-game
-
 ![大胃袋模拟器主菜单](pictures/menu-zh.png)
 
 一款用 Three.js 做的 3D 进食挑战游戏。每咬一口都会真实挖掉食物的体积，从哪里下口、咬多深，断面就会露出不同的夹心、肥肉或骨头。
