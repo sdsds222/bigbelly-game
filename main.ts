@@ -377,29 +377,14 @@ const control = (x: number, y: number) => {
   pointer.set(x, y)
   ray.setFromCamera({ x: (2 * x) / W - 1, y: 1 - (2 * y) / H } as T.Vector2, camera)
 }
-const unzoomX = (x: number) => W / 2 + (x - W / 2) / magnify,
-  unzoomY = (y: number) => H / 2 + (y - H / 2) / magnify,
-  zoomX = (x: number) => W / 2 + (x - W / 2) * magnify,
-  zoomY = (y: number) => H / 2 + (y - H / 2) * magnify
-function applyViewZoom() {
-  const z = game.ended ? zoom : magnify
-  if (camera.zoom !== z) {
-    camera.zoom = z
-    camera.updateProjectionMatrix()
-  }
-  const transform = z === 1 ? '' : 'scale(' + z + ')'
-  $('rail').style.transform = $('plates').style.transform = transform
-}
 function setMagnify(value: number) {
   const next = Math.max(MIN_VIEW_ZOOM, Math.min(MAX_VIEW_ZOOM, value))
   if (game.ended || next === magnify) return
   magnify = next
-  applyViewZoom()
-  control(pointer.x, pointer.y)
 }
 function target() {
-  const x = unzoomX(pointer.x),
-    y = unzoomY(pointer.y)
+  const x = pointer.x,
+    y = pointer.y
   // A narrow glass should still be easy to tap on a phone.
   for (let i = 5; !game.endless && i < 7; i++) {
     const [a, b, r] = layout[places.indexOf(i)]
@@ -487,6 +472,7 @@ function arrange(t: number) {
       const available=gap-.24*layout[i-1][2]
       scale=Math.min(scale,available/item.userData.tableHeight)
     }
+    if (hover) scale *= magnify
     if (k >= 5) {
       const w = portrait ? 2.65 : 2.23
       item.userData.badge.scale.set(w, w * 2 / 3, 1)
@@ -669,8 +655,8 @@ function chomp() {
       plan,
       ms: 720,
       t: 0,
-      x: unzoomX(pointer.x),
-      y: unzoomY(pointer.y),
+      x: pointer.x,
+      y: pointer.y,
     }
     return
   }
@@ -681,7 +667,7 @@ function chomp() {
     cooldown = performance.now() + 243
     return
   }
-  bite = { food: m.item, plan, ms: game.timing(s).close * 1000, t: 0, x: unzoomX(pointer.x), y: unzoomY(pointer.y) }
+  bite = { food: m.item, plan, ms: game.timing(s).close * 1000, t: 0, x: pointer.x, y: pointer.y }
 }
 function floating(text: string, x: number, y: number, gain?:number, rise=22, labels:ReturnType<typeof biteLabels>=[]) {
   const el = document.createElement('div')
@@ -910,9 +896,9 @@ function advanceMouth(delta: number) {
   if (c.elapsed + 1e-8 >= c.total) {
     chewing = null
     const gain = credit(c.kind, c.portion)
-    const radius=height*layout[0][2]*.154*magnify
+    const radius=height*layout[0][2]*.154
     recentAim={x:c.x,y:c.y,until:performance.now()+780}
-    floating('+' + Math.round(gain) + ' kcal', zoomX(c.x), zoomY(c.y), gain, radius+23, biteLabels(c.kind,c.amount))
+    floating('+' + Math.round(gain) + ' kcal', c.x, c.y, gain, radius+23, biteLabels(c.kind,c.amount))
     if (game.blocked || game.ended) {
       down = waiting = false
       mouth.hidden = true
@@ -935,8 +921,8 @@ function drawMouth(aiming: boolean) {
   if(!alert.hidden){
     const label=game.endless?tr('噎住了！稍等或喝可乐','Blocked! Wait or drink cola'):tr('噎住了！快喝水','Blocked! Drink water')
     if(alert.textContent!==label)alert.textContent=label
-    const ax=aiming?pointer.x:recentAim?zoomX(recentAim.x):W/2,
-      ay=aiming?pointer.y:recentAim?zoomY(recentAim.y):H*.4
+    const point=aiming?pointer:recentAim
+    const ax=point?.x??W/2, ay=point?.y??H*.4
     const radius=height*layout[0][2]*.18*magnify
     const below=ay+radius+47
     alert.style.left=Math.max(98,Math.min(W-98,ax))+'px'
@@ -945,8 +931,8 @@ function drawMouth(aiming: boolean) {
   if (mouth.hidden) return
   // Keep feedback at the last bite on touch release or when a hole opens under the pointer.
   const anchor=focus ?? recent
-  const x=aiming ? pointer.x : zoomX(anchor!.x), y=aiming ? pointer.y : zoomY(anchor!.y)
-  const scale = (aiming ? foods[held].scale.x : layout[0][2] * 0.154) * magnify
+  const x=aiming ? pointer.x : anchor!.x, y=aiming ? pointer.y : anchor!.y
+  const scale = held >= 0 ? foods[held].scale.x : layout[0][2] * 0.154 * magnify
   mouth.style.left = x + 'px'
   mouth.style.top = y + 'px'
   mouth.style.width = 2 * width * scale + 'px'
@@ -987,7 +973,7 @@ function pinchDistance() {
 }
 function startPinch() {
   const distance = pinchDistance()
-  if (!Number.isFinite(distance) || distance < 1) return
+  if (held < 0 || !Number.isFinite(distance) || distance < 1) return
   cancel()
   recentAim = null
   pinch = { distance, magnify }
@@ -995,7 +981,7 @@ function startPinch() {
 canvas.addEventListener(
   'wheel',
   (e) => {
-    if (lobby.open || guide.open || menu.open || game.ended) return
+    if (lobby.open || guide.open || menu.open || game.ended || held < 0) return
     e.preventDefault()
     const delta = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 100 : e.deltaY
     setMagnify(magnify * Math.exp(-delta * 0.0015))
@@ -1476,7 +1462,15 @@ function frame(t: number) {
     }
   }
   drawUI(t)
-  applyViewZoom()
+  if (game.ended) {
+    camera.zoom = zoom
+    camera.updateProjectionMatrix()
+    $('rail').style.transform = $('plates').style.transform = 'scale(' + zoom + ')'
+  } else if (camera.zoom !== 1) {
+    camera.zoom = 1
+    camera.updateProjectionMatrix()
+    $('rail').style.transform = $('plates').style.transform = ''
+  }
   renderer.render(scene, camera)
   if (game.endless && !game.ended && !menu.open && !guide.open) prepareNextDish()
   requestAnimationFrame(frame)

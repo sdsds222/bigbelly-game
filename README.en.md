@@ -19,7 +19,7 @@ Hunt for fillings, dodge the bones, count your calories and keep your throat loa
 
 ## Gameplay
 
-1. Click a plate to pick up the food. Hold right-click (or drag on touch) to rotate it. Scroll or pinch to zoom in and out; the reticle and hit areas scale with it.
+1. Click a plate to pick up the food. Hold right-click (or drag on touch) to rotate it. Scroll or pinch to zoom the held food in and out; the reticle and bite hit area scale with it.
 2. Aim the reticle where you want to bite. Left-click for one bite; hold to keep biting. The reticle outline fills with chewing/swallowing progress (orange = chewing, cyan = swallowing); the translucent liquid inside is throat load.
 3. A bite only counts after it is chewed and swallowed. You can switch plates or rotate in the meantime, but can't bite again until it's done.
 4. Throat load rises with solid food. Near the limit the reticle turns orange/red and you may choke. Tough food makes your teeth ache, spice slows your next bite, and biting into bone only leaves a dent, crumbs and a clonk — no score.
