@@ -1026,7 +1026,8 @@ canvas.onpointerdown = (e) => {
   }
   if (e.button !== 0) return
   const k = target()
-  if (k < 0 || held !== k || (game.endless && e.clientY > H * layout[1][1] - layout[1][2] * 1.35)) {
+  if (k < 0) return
+  if (held !== k || (game.endless && e.clientY > H * layout[1][1] - layout[1][2] * 1.35)) {
     select(k)
     return
   }

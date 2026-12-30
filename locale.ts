@@ -20,13 +20,13 @@ const words:Record<string,string>={
  '左右拖动或按方向键旋转小人，点击或按回车换动作':'Drag or use arrows to turn. Tap or press Enter to pose.'
 }
 const paragraphs=[
-  'Pick up a dish, then tap where you want to bite. Hold to keep eating. Right-drag or swipe to rotate. Tap empty space to put it down. Scroll or pinch to zoom in and out.',
+  'Pick up a dish, then tap where you want to bite. Hold to keep eating. Right-drag or swipe to rotate. Scroll or pinch to zoom in and out.',
  'Campaign · Reach the calorie goal before time or stomach space runs out. Look for hidden fillings. Only swallowed bites count. Drink when the load bar fills, then tap Finish once you reach the goal.',
  'Endless · Eat before plates leave the belt. Keep hunger above zero. Watermelon and pudding reduce load. Cola clears it.',
  'This will erase campaign progress, calories and the endless record for this game in this browser. Your current round will end. This cannot be undone.',
  'The clock starts when you start or pick a plate. Stomach capacity is 180. Only swallowed bites count. Help and Menu pause the game. Tap Finish after reaching the goal or keep eating until time or space runs out.',
  'Endless has no stomach or time limit. Eat before each plate exits. Hunger and belt speed increase over time. Each batch has one bonus. Melon and pudding reduce load. Cola clears it. At full load you can also wait two seconds.',
-  'Tap a plate, then tap to bite. Hold to keep eating. Right-drag or swipe to rotate. Tap outside to put it down. Scroll or pinch to zoom in and out. Follow the filling, not just the sauce.',
+  'Tap a plate, then tap to bite. Hold to keep eating. Right-drag or swipe to rotate. Scroll or pinch to zoom in and out. Follow the filling, not just the sauce.',
  'The ring tracks chewing in orange and swallowing in blue. The fill shows load. Switching plates does not skip chewing.',
  'Calories per bite   ',
  'Steak takes longer to chew. Bread is dry. Melon goes down easily. Hard foods resist bites. Bones give no points.',
