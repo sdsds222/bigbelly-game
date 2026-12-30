@@ -28,7 +28,7 @@ A 3D eating game built with Three.js. Every bite carves a real chunk out of the 
 
 - 57 dishes across 5 restaurants; every ingredient has its own calories, hardness, moisture, spice and throat load.
 - Hidden fillings: salted egg yolk in the pork bun, black sesame in the sesame ball, cheese in the burger and lasagna, hazelnut praline in the matcha mochi, mentaiko mayo in the pork cutlet... Digging along a filling pays off.
-- Every bite generates a bite mark, cross-section, crumbs and juice in real time — no canned animation.
+- **Real-time Marching Cubes bites**: each bite rebuilds the bitten volume with Marching Cubes, generating the bite mark, cross-section, crumbs and juice on the fly — no canned animation.
 - Original music and real-time sound effects; mouse and touch support; switch between English and Simplified Chinese in the main menu.
 - A 4.6-second intro plays on load; click anywhere or press Esc to skip.
 
@@ -42,7 +42,7 @@ More screenshots in `pictures/`.
 
 Three.js r180 + WebGL 2, TypeScript (strict), Vite for development, esbuild bundling everything into a single ~3.6 MB `index.html` that works offline.
 
-Each dish is a 96³ volume field rebuilt locally with Marching Cubes. Bite volume, calories, throat load and chewing/swallowing times all come from the ingredients actually bitten off. Music and sound effects are embedded at build time; effects are synthesised live with Web Audio. Tests use Playwright.
+Food tearing is rendered with Marching Cubes in real time: each dish is a 96³ volume field, and each bite rebuilds only the affected blocks so the bite mark and cross-section update immediately. Bite volume, calories, throat load and chewing/swallowing times all come from the ingredients actually bitten off. Music and sound effects are embedded at build time; effects are synthesised live with Web Audio. Tests use Playwright.
 
 ## Running
 
