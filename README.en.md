@@ -4,6 +4,8 @@
 
 Take a bite. See what's hidden inside. Eat the most calories within the time limit.
 
+[Play online](https://github.com/sdsds222/bigbelly-game)
+
 ![Big Belly Simulator main menu](pictures/menu-en.png)
 
 A 3D browser eating-challenge game built with Three.js. The food isn't a flat sprite: every bite carves a real chunk out of the dish, so where you bite and how deep you go changes the cross-section and reveals the fillings, fat or bone underneath.
