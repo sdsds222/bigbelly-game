@@ -1,70 +1,98 @@
-[![简体中文](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-switch-6b7280?style=for-the-badge)](README.md) [![English](https://img.shields.io/badge/English-README-e8542b?style=for-the-badge)](README.en.md)
+# Big Belly Simulator · 10,000 kcal Challenge
 
-# Big Belly Simulator
+[简体中文](README.md) · **English**
 
-Take a bite. See what's hidden inside. Eat the most calories within the time limit.
+[Play online](https://sdsds222.github.io/bigbelly-game/) · [Bilibili Toy](https://www.bilibili.com/toy/IEDQmHDBPww2mH9Z/index.html) · [itch.io](https://sdsds222.itch.io/big-belly-simulator) · [Screenshots](pictures/)
 
-Play online: https://sdsds222.github.io/bigbelly-game/
+Big Belly Simulator is a 3D strategy game built with Three.js. In the campaign, your goal is to score as many calories as possible before you run out of time or stomach space. Pick up a dish, rotate it, zoom in and take a bite anywhere you like. Each bite carves away part of the model and reveals a fresh cross-section. What you see helps you decide where to bite next, when to switch dishes and how to make the most of your remaining stomach space.
 
-itch.io: https://sdsds222.itch.io/big-belly-simulator
+**57 dishes · 5 restaurants · 15 campaign stages · Endless mode**
 
-![Big Belly Simulator main menu](pictures/menu-en.png)
+Play with a mouse or touchscreen in any browser that supports WebGL 2. The game is available in English and Simplified Chinese.
 
-A 3D eating game built with Three.js. Every bite carves a real chunk out of the food, so where you bite and how deep you go changes the cross-section and reveals fillings, fat or bone.
+![A cheeseburger and side dishes at the American diner](pictures/gameplay-american-burger.png)
 
-## Gameplay
+## Where you bite matters
 
-- Click a plate to pick up the food. Hold right-click or drag to rotate; scroll or pinch to zoom in on the held food.
-- Left-click to bite, hold to keep biting. Only what you chew and swallow counts.
-- A full throat load makes you choke — drink some water. Tough food hurts your teeth, spice slows your next bite, and bones score nothing.
-- Once you reach the calorie target you can finish; time or a full stomach settles automatically. Your results character grows with your cumulative calories.
+You could work your way through a cheeseburger from the top, or turn it sideways and follow the seam between the patty and the cheese. On a Peking duck, look for crisp skin with a layer of fat underneath. A matcha mochi might hide its hazelnut filling off to one side. Once you spot it, adjust your angle to follow it.
 
-![Diner · Cheeseburger](pictures/gameplay-american-burger.png)
+The table shows the calories earned per unit of stomach space in a fixed test sample. Each approach used five bite attempts, excluding drinks. Values are in game kcal/cm³.
 
-## Modes
+| Dish | Bites spread across the surface | Bites targeting a calorie-dense layer |
+| --- | ---: | ---: |
+| Cheeseburger | 1.81 | 2.86 |
+| Matcha mochi | 2.06 | 4.11 |
 
-- **Campaign**: 15 stages across 5 restaurants, each with a calorie target and time limit. Clear stage 15 to see the "10,000 kcal challenge complete!" message.
-- **Endless**: a conveyor keeps bringing dishes while your hunger drains and the belt speeds up.
+Following the hazelnut filling nearly doubled the score per unit of stomach space in this sample. But chewing and swallowing take time. **Only bites swallowed before the timer runs out count.** With seconds left, switching to something easier to chew can pay off.
 
-## Features
+| Before the first bite | After a bite |
+| :---: | :---: |
+| ![An intact strawberry cake](pictures/gameplay-american-cake.png) | ![The layers exposed by biting into the cake](pictures/gameplay-american-cake-bite.png) |
 
-- 57 dishes across 5 restaurants; every ingredient has its own calories, hardness, moisture, spice and throat load.
-- Hidden fillings: salted egg yolk in the pork bun, black sesame in the sesame ball, cheese in the burger and lasagna, hazelnut praline in the matcha mochi, mentaiko mayo in the pork cutlet... Digging along a filling pays off.
-- **Real-time Marching Cubes bites**: each bite rebuilds the bitten volume with Marching Cubes, generating the bite mark, cross-section, crumbs and juice on the fly — no canned animation.
-- Original music and real-time sound effects; mouse and touch support; switch between English and Simplified Chinese in the main menu.
-- A 4.6-second intro plays on load; click anywhere or press Esc to skip.
+## Game modes
 
-![Tea house · Peking duck](pictures/gameplay-chinese-peking-duck.png)
+### Campaign
 
-![Endless · Roast suckling pig](pictures/endless-roast-suckling-pig.png)
+Visit an American diner, a Chinese tea house, an Indian restaurant, a Mexican cantina and a Japanese izakaya. Each restaurant has three stages. Dishes and ingredient placement stay consistent when you replay a stage, so you can compare different routes through the same meal.
 
-More screenshots in `pictures/`.
+- **Scoring.** Reach the calorie target within the time and stomach limits. Once you reach the target, finish immediately or keep playing for a higher score. The stage ends automatically when time or stomach space runs out.
+- **Pacing.** Throat load falls as you rest. If it fills up, you need a drink to continue. Water is unlimited. The house special adds calories but comes in limited servings. Both take up stomach space.
+- **Progress.** Your browser saves each cleared stage. The character on the results screen changes shape as your cumulative score rises. Clearing a stage again replaces its previous score.
 
-## Tech
+### Endless
 
-Three.js r180 + WebGL 2, TypeScript (strict), Vite for development, esbuild bundling everything into a single ~3.6 MB `index.html` that works offline.
+A conveyor belt delivers a steady stream of dishes. There is no time limit or stomach cap. Keep your hunger meter above zero to survive.
 
-Food tearing is rendered with Marching Cubes in real time: each dish is a 96³ volume field, and each bite rebuilds only the affected blocks so the bite mark and cross-section update immediately. Bite volume, calories, throat load and chewing/swallowing times all come from the ingredients actually bitten off. Music and sound effects are embedded at build time; effects are synthesised live with Web Audio. Tests use Playwright.
+Even while you inspect a dish, its plate keeps moving. Once it leaves the screen, you can no longer take another bite. As the belt speeds up, easy sources of calories become scarce. Watch for watermelon, flan and cola to relieve throat load.
 
-## Running
+| Tea house · Peking duck | Endless · Roast suckling pig |
+| :---: | :---: |
+| ![Peking duck at the tea house](pictures/gameplay-chinese-peking-duck.png) | ![Roast suckling pig on the conveyor belt](pictures/endless-roast-suckling-pig.png) |
 
-Download the repo and open `index.html` to play offline in a browser with WebGL 2.
+## Controls
 
-Development requires Node.js 22.12+:
+| Action | Mouse | Touch |
+| --- | --- | --- |
+| Pick up a dish, switch plates or drink | Click a plate or cup | Tap a plate or cup |
+| Bite once / keep biting | Left-click / hold | Tap / hold |
+| Rotate | Right-drag | Drag with one finger |
+| Zoom | Scroll | Pinch |
+| Put down | Click empty space or press Esc | Tap empty space |
+
+The rim of the mouth cursor tracks chewing and swallowing. The fill level inside shows throat load. After each swallow, floating labels identify the ingredients in that bite. Larger labels indicate a greater share of the volume.
+
+## How it works
+
+The renderer and the scoring system share the same volume data. Each bite updates the visible geometry and measures how much of each ingredient was removed.
+
+1. [foods.ts](foods.ts) generates dish shapes, layers and pockets of filling. It defines ingredient properties such as density, calorie content, hardness and toughness.
+2. [volume.ts](volume.ts) represents each dish as a grid of 96³ cells. Resistance along the bite path determines penetration depth. Marching Cubes then rebuilds only the affected blocks of 24³ cells. [surface.ts](surface.ts) shades the exterior and exposed layers.
+3. [rules.ts](rules.ts) uses the volume removed from each ingredient to calculate calories, chewing time, swallowing time and throat load. [sound.ts](sound.ts) synthesizes bite, chew and scoring effects with Web Audio.
+
+See the [gameplay and testing notes](docs/GAMEPLAY.zh.md) for stage parameters, ingredient values and test methods (in Chinese).
+
+## Offline play and development
+
+To play offline, download and extract the repository, then open the root `index.html` in a browser. It includes all scripts, styles and audio. No installation or local server is required.
+
+For development, install Node.js 22.12+ and npm. Run these commands from the repository root to start the Vite development server.
 
 ```sh
 npm ci
-npm run dev     # dev server
-npm run build   # type check + build index.html
-npm test        # rule and browser interaction tests
+npm run dev
 ```
 
-Full rules, numbers and verification notes (Chinese): [docs/GAMEPLAY.zh.md](docs/GAMEPLAY.zh.md).
+| Command | Purpose |
+| --- | --- |
+| `npm run build` | Run strict TypeScript checks, then use esbuild to generate `index.html` and `dist/index.html`. |
+| `npm test` | Rebuild the game, run rules and bite simulations, then test desktop and emulated touch interactions with Playwright. Requires Google Chrome. |
 
-## Notes
+Edit [game.template](game.template) and [style.css](style.css) for interface changes. The build overwrites both generated HTML files.
 
-The eating challenges in this game are fictional. Please do not imitate them. In real life, chew slowly, eat a balanced diet in sensible portions, and take care of yourself.
+## Credits
 
-Crowd and crockery ambience from Bard Edlund's [NYC diner 2](https://freesound.org/people/edlundart/sounds/515719/) (CC0); rendering uses [Three.js](https://threejs.org/) (MIT).
+- Created by **sdsds222** with programming assistance from Codex.
+- 3D rendering by [Three.js r180](https://threejs.org/) (MIT).
+- Each restaurant and the conveyor belt have an original instrumental track. Restaurant ambience is adapted from [NYC diner 2](https://freesound.org/people/edlundart/sounds/515719/) by Bard Edlund ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)).
 
-Created by sdsds222. Codex assisted with programming during development.
+> Calories, stomach capacity and physical responses are gameplay abstractions. Please do not imitate the eating challenges or use the game for nutritional or medical advice.
