@@ -4,7 +4,7 @@
 
 Take a bite. See what's hidden inside. Eat the most calories within the time limit.
 
-[Play online](https://github.com/sdsds222/bigbelly-game)
+Play online: https://github.com/sdsds222/bigbelly-game
 
 ![Big Belly Simulator main menu](pictures/menu-en.png)
 
