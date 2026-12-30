@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>大胃袋模拟器 · Big Belly Simulator</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="kitchen"></canvas><canvas id="plates"></canvas><canvas id="rail"></canvas><canvas id="world"></canvas>
+<div id="sceneTitle"></div>
+<dialog id="intro" aria-labelledby="introName" aria-describedby="introWarning">
+ <div class="introContent">
+  <svg viewBox="0 0 180 118" aria-hidden="true">
+   <defs><mask id="biteMark"><rect width="180" height="118" fill="white"/><circle cx="132" cy="20" r="17"/><circle cx="148" cy="43" r="17"/><circle cx="153" cy="66" r="13"/></mask></defs>
+   <g transform="rotate(-7 90 58)" mask="url(#biteMark)" stroke="#341723" stroke-width="5" stroke-linejoin="round">
+    <rect x="29" y="73" width="122" height="32" rx="16" fill="#f39847"/>
+    <rect x="23" y="56" width="134" height="28" rx="14" fill="#9b412d"/>
+    <path d="M27 50H155L146 65H109L90 80 70 65H36Z" fill="#ffcf51"/>
+    <path d="M30 43Q14 60 35 57T59 55T84 55T111 55T134 55T150 43Z" fill="#9fc64b"/>
+    <path d="M27 45Q28 5 90 5T153 45Z" fill="#ffb455"/>
+    <path d="M55 27l6 -3m18 -6 5 2m13 10 5 -4m4 -10 4 1" stroke="#fff3be" stroke-linecap="round"/>
+   </g>
+   <path fill="#ffe49b" d="M17 14l3 10 9 3-9 3-3 10-3-10-9-3 9-3zm144 57 4 12 10 3-10 3-4 12-4-12-10-3 10-3z"/>
+   <g fill="#ffba52"><circle cx="139" cy="14" r="4"/><circle cx="151" cy="26" r="3"/><circle cx="162" cy="15" r="2"/></g>
+  </svg>
+  <h2 id="introName">大胃袋模拟器</h2>
+  <div class="introEdition">DEMO　<span id="introVersion"></span></div>
+  <div id="introWarning"><strong>健康提示</strong><span>游戏中的进食挑战纯属虚构，请勿模仿。</span><span>现实中请细嚼慢咽，适量进食。</span></div>
+ </div>
+ <button id="skipIntro" autofocus>点击任意位置跳过</button>
+</dialog>
+<dialog id="lobby" aria-labelledby="title">
+ <button id="sample" aria-label="咬一口招牌汉堡"></button>
+ <div class="brand">
+  <h1 tabindex="-1" autofocus id="title">大胃袋模拟器</h1>
+  <div class="diner">★　万卡挑战　★</div>
+ </div>
+ <div class="burgerActions">
+  <button id="campaign" class="order">
+   <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 42h48c-1 8-5 11-11 11H19c-6 0-10-3-11-11Z M8 27C9 5 55 5 56 27Z" fill="#ffbd54"/>
+    <path d="M21 18l2-1m8 5 2-1m7-4 2 1M9 33q4-5 10 0t11 0 11 0 13 0"/>
+    <path d="M10 38h44" stroke-width="5"/>
+   </svg>
+   <span><b>闯关模式</b></span><i>›</i>
+  </button>
+  <button id="survival" class="order">
+   <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="5" y="40" width="54" height="13" rx="6"/>
+    <path d="M15 46h1m15 0h1m15 0h1" stroke-width="5"/>
+    <path d="M15 34q-1-19 17-19t17 19Z" fill="#fff9e0"/>
+    <path d="M10 29Q8 11 32 10t22 19C38 23 26 23 10 29Z" fill="#ff896a"/>
+    <path d="m25 12-5 11m18-11-6 10m14-7-4 8"/>
+   </svg>
+   <span><b>无尽模式</b></span><i>›</i>
+  </button>
+  <button id="resume" hidden>继续本局</button>
+ </div>
+ <div class="utility">
+  <button id="aboutButton"><span aria-hidden="true">ⓘ</span> 关于</button>
+  <button id="langButton"><span aria-hidden="true">语言</span> Language</button>
+ </div>
+ <small id="copyright">v0.1.0 · © 2026 sdsds222</small>
+ <div id="labCorner" aria-hidden="true"></div>
+ <button hidden id="labButton">实验</button>
+ <div class="receipt"><span id="progress"></span><span id="record"></span></div>
+</dialog>
+<dialog class="sheet" id="about">
+ <small>BIG BELLY DINER</small>
+ <h2>关于游戏</h2>
+ <strong>作者 · sdsds222</strong>
+ <p>点餐盘拿起食物，点想吃的位置咬一口，长按连续咬。右键拖动或用手指滑动来旋转，点空白处放下。</p>
+ <p>闯关时，在时间和胃容量用尽前吃够目标热量。观察切面找夹心，咽下才得分。食道负荷满了就喝水，达标后点「结算」。</p>
+ <p>无尽模式下，在餐盘离开前进食，别让饥饿值归零。西瓜和布丁能减轻负荷，可乐能清空负荷。</p>
+ <div class="sheetActions"><button id="erase">清除浏览器存档</button><button data-close>返回</button></div>
+ <output id="eraseStatus"></output>
+</dialog>
+<dialog class="sheet" id="confirmErase">
+ <h2>清除游戏存档？</h2><p>将删除本浏览器中《大胃袋模拟器》的通关进度、累计热量和无尽纪录，并结束当前对局。此操作无法撤销。</p>
+ <div class="sheetActions"><button data-close autofocus>取消</button><button id="eraseYes">确认清除</button></div>
+</dialog>
+<dialog class="sheet" id="language">
+ <small>BIG BELLY DINER</small><h2>语言 · Language</h2>
+ <button data-lang="zh">简体中文</button><button data-lang="en">English</button>
+ <button data-close>返回</button>
+</dialog>
+<header>
+
+ <section class="hud" aria-label="局内状态和操作">
+ <div class="stats"><div class="numbers">
+  <div id="clock" hidden><svg viewBox="0 0 40 40"><g stroke="#66381f" stroke-width="2.6" stroke-linecap="round"><path d="M20 8V3m-4 0h8m7 8 3-3"/><circle fill="#ffbc36" cx="20" cy="22" r="15.6"/><circle fill="#fffbe5" cx="20" cy="22" r="11.4" stroke="none"/><path d="M20 14v8l5 3" fill="none"/></g></svg><b id="time">0</b><small>秒</small></div>
+  <button id="goal" disabled></button></div><div class="gauges">
+  <div id="energy"><svg viewBox="0 0 40 40"><path fill="#ff6334" stroke="#a13515" stroke-width="2" d="M9 14q3 5 5 4Q10 11 21 2q0 8 7 12l2-6Q48 34 21 38 0 36 9 14Z"/><path fill="#ffdd49" d="M21 36q-12-2-6-13l2 3 5-9q12 16-1 19"/></svg><span id="energyScale" role="meter" aria-label="热量" aria-valuemin="0"><i id="energyTrack"></i><i id="energyFill"></i><i id="energyExtra"></i><i id="energyMark"></i></span><span id="energyLabel"><b id="score">0</b><span id="targetText"></span> kcal</span></div>
+  <div id="capacity"><svg viewBox="0 0 40 40"><path fill="#ff9990" stroke="#8d3c2d" stroke-width="2.4" d="M13 3h6q0 12 4 9C42-2 44 43 18 32Q9 27 9 37H3q-2-15 10-13c10 1 0-4 0-21Z"/><path stroke="#fff2c6" stroke-width="3" fill="none" d="M29 14q5 1 3 8"/></svg><span id="gaugeName">胃容量</span><span class="track"><i id="fill"></i></span><b id="pct">0%</b></div>
+<div id="throat">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 1 4 14h7l-1 9 10-14h-7Z"/></svg>
+  <span id="loadLabel">食道负荷</span>
+  <div id="loadTrack" role="meter" aria-label="食道负荷" aria-valuemin="0" aria-valuemax="100"><i id="loadFill"></i></div>
+  <b id="loadPct">0%</b>
+</div>
+</div></div>
+<div id="start"><button id="play"><svg viewBox="0 0 24 24"><path fill="white" stroke="white" stroke-width="4" stroke-linejoin="round" d="M6 4L20 12 6 20Z"/></svg>开吃</button></div>
+</section>
+<nav aria-label="全局控制">
+<div id="sceneInfo"><b id="stageNo"></b><small id="drinkName"></small></div>
+<button id="home" title="返回主菜单" aria-label="返回主菜单"><svg viewBox="0 0 24 24" width="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 11 12 2l10 9h-2v10h-6v-7h-4v7H4V11Z"/></svg></button>
+ <button id="sound" title="音效" aria-label="音效"><svg viewBox="0 0 32 32"><path fill="currentColor" d="M3 11h6l9-7v24l-9-7H3Z"/><path id="wave" d="M22 11q4 5 0 10m4-15q8 10 0 20" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg></button>
+ <button id="help" aria-label="玩法说明" title="玩法说明">?</button>
+ </nav>
+</header>
+<div id="chat" role="status" aria-label="角色独白"><span id="chatLine"></span></div>
+
+<dialog id="levels"><h2>选择关卡</h2><div id="choices"></div><p id="levelNote"></p><button id="closeLevels">返回</button></dialog>
+
+<div id="status"></div>
+
+
+<div id="choke" role="alert" hidden></div>
+<div id="mouth" hidden>
+  <svg viewBox="-100 -65.625 200 131.25" preserveAspectRatio="none">
+    <defs>
+      <path id="lip" pathLength="100"/>
+      <clipPath id="lipClip"><use href="#lip"/></clipPath>
+    </defs>
+    <g clip-path="url(#lipClip)" aria-hidden="true">
+      <g id="mouthFill">
+        <rect x="-106" width="212" height="140" fill="currentColor" fill-opacity=".36"/>
+        <path d="M-106 0H106" stroke="currentColor" stroke-width="3.6"/>
+      </g>
+    </g>
+    <use href="#lip" id="lipShadow"/>
+    <use href="#lip" id="lipOutline"/>
+    <g id="chewing" role="progressbar" aria-label="咀嚼" aria-valuemin="0" aria-valuemax="100">
+      <path id="mouthArc" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+    </g>
+  </svg>
+</div>
+<div id="notice"></div>
+<div id="caption"></div>
+<div id="debug"></div>
+<dialog id="guide"><h2>怎么吃？</h2>
+<p id="courseHelp">闯关从点击开始或拿起第一盘时倒计时，胃容量 180。只有时间归零前咽下的食物才计分。打开帮助或返回主界面可暂停。达标后点击绿色结算按钮即可过关，也可以继续挑战高分。胃满或时间到自动结算。</p>
+<p id="beltHelp">回转餐台轮换五种菜系，没有胃容量和时间上限。点菜放大，金边餐盘仍会移动，滑出左侧就不能再咬。咽下补充饥饿值。越往后，容易吃到的高热量菜越少，试试沿夹心深挖。传送带和消耗逐渐加快，饥饿值归零结束。每五盘有一份奖励。西瓜瓤和布丁减负，点击传送带上的可乐可直接清空负荷，每杯限一次。满负荷时也可以等 2 秒自动恢复。</p>
+<p>点击餐盘正面拿起食物，再点想咬的位置。长按连咬，右键拖动旋转，触屏直接拖动。点空白处放下。不同部位热量不同，沿断面找芝士、蛋黄或榛果酱，试着换角度追着夹心咬。淋酱多不一定馅厚，留意酱滴落在哪边、切面有没有缺口。</p>
+<p>嘴形圈从顶部顺时针走满一圈即可再咬。橙色表示咀嚼，青色表示吞咽。圈内的液面表示食道负荷，从下往上填充，达到 75% 变橙，满时变红。换盘不会跳过咀嚼。</p>
+<p>每口得分按显示的千卡数分色。<span class="gain-low">0–5</span>　<span class="gain-mid">6–12</span>　<span class="gain-rich">13–19</span>　<span class="gain-peak">20 以上</span></p>
+<p>牛排要多嚼，干面包难咽，西瓜容易入口。硬食物每口咬得浅，骨头不计分。</p>
+<p id="cupHelp">干面包和炸鸡容易堆积负荷。西瓜瓤能稍微减负，放慢节奏也能恢复。满条后要喝水或右侧饮品清空负荷。左侧的水不限量，每口占 24 容量。右杯数字是剩余口数。<span id="sipHint"></span></p>
+<button id="ok">知道了</button><button id="restart" hidden>重新开始</button></dialog>
+<dialog id="end"><div id="figure"><canvas tabindex="0" aria-label="左右拖动或按方向键旋转小人，点击或按回车换动作"></canvas><b></b><small>↔ 左右滑动旋转 · 轻点换动作</small></div>
+<div class="summary"><h2 id="reason"></h2><div id="energyTitle"></div>
+<div class="energyCount"><strong id="cumulative"></strong> kcal</div>
+<div id="gain">本关摄入 +<strong id="total"></strong></div></div>
+<div class="resultDetails"><p id="best"></p>
+<div id="finalNote" hidden><strong>挑战留在游戏里。</strong><span>现实中请均衡饮食，适量进食，照顾好自己。</span>
+<small>本游戏仅为Demo，尚未完工，感谢游玩</small></div></div><div class="actions"><button id="again">再来一局</button><button id="same">同一桌重玩</button><button id="endHome">主菜单</button></div></dialog>
+<script type="module" src="./main.ts"></script>
+</body></html>
