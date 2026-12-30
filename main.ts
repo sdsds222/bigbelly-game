@@ -180,7 +180,10 @@ let objects: T.Group[] = [],
 let W = document.documentElement.clientWidth,
   H = document.documentElement.clientHeight,
   portrait = false,
-  zoom = 1
+  zoom = 1,
+  magnify = 1
+const MIN_VIEW_ZOOM = 0.75,
+  MAX_VIEW_ZOOM = 3
 // The selected dish stays on the belt. Its miniature shares the live geometry.
 const miniature = new T.Group()
 scene.add(miniature)
@@ -374,9 +377,29 @@ const control = (x: number, y: number) => {
   pointer.set(x, y)
   ray.setFromCamera({ x: (2 * x) / W - 1, y: 1 - (2 * y) / H } as T.Vector2, camera)
 }
+const unzoomX = (x: number) => W / 2 + (x - W / 2) / magnify,
+  unzoomY = (y: number) => H / 2 + (y - H / 2) / magnify,
+  zoomX = (x: number) => W / 2 + (x - W / 2) * magnify,
+  zoomY = (y: number) => H / 2 + (y - H / 2) * magnify
+function applyViewZoom() {
+  const z = game.ended ? zoom : magnify
+  if (camera.zoom !== z) {
+    camera.zoom = z
+    camera.updateProjectionMatrix()
+  }
+  const transform = z === 1 ? '' : 'scale(' + z + ')'
+  $('rail').style.transform = $('plates').style.transform = transform
+}
+function setMagnify(value: number) {
+  const next = Math.max(MIN_VIEW_ZOOM, Math.min(MAX_VIEW_ZOOM, value))
+  if (game.ended || next === magnify) return
+  magnify = next
+  applyViewZoom()
+  control(pointer.x, pointer.y)
+}
 function target() {
-  const x = pointer.x,
-    y = pointer.y
+  const x = unzoomX(pointer.x),
+    y = unzoomY(pointer.y)
   // A narrow glass should still be easy to tap on a phone.
   for (let i = 5; !game.endless && i < 7; i++) {
     const [a, b, r] = layout[places.indexOf(i)]
@@ -384,7 +407,7 @@ function target() {
   }
   // Projected plates overlap on wide screens. Pick the visible mesh first,
   // then use plate hit areas for the empty space around the food.
-  if(!game.endless && x>=0 && y>=0){
+  if(!game.endless && pointer.x>=0 && pointer.y>=0){
     const hit=ray.intersectObjects(foods,true)[0]
     if(hit) return foods.indexOf(hit.object.userData.food)
   }
@@ -646,8 +669,8 @@ function chomp() {
       plan,
       ms: 720,
       t: 0,
-      x: pointer.x,
-      y: pointer.y,
+      x: unzoomX(pointer.x),
+      y: unzoomY(pointer.y),
     }
     return
   }
@@ -658,7 +681,7 @@ function chomp() {
     cooldown = performance.now() + 243
     return
   }
-  bite = { food: m.item, plan, ms: game.timing(s).close * 1000, t: 0, x: pointer.x, y: pointer.y }
+  bite = { food: m.item, plan, ms: game.timing(s).close * 1000, t: 0, x: unzoomX(pointer.x), y: unzoomY(pointer.y) }
 }
 function floating(text: string, x: number, y: number, gain?:number, rise=22, labels:ReturnType<typeof biteLabels>=[]) {
   const el = document.createElement('div')
@@ -887,9 +910,9 @@ function advanceMouth(delta: number) {
   if (c.elapsed + 1e-8 >= c.total) {
     chewing = null
     const gain = credit(c.kind, c.portion)
-    const radius=height*layout[0][2]*.154
+    const radius=height*layout[0][2]*.154*magnify
     recentAim={x:c.x,y:c.y,until:performance.now()+780}
-    floating('+' + Math.round(gain) + ' kcal', c.x, c.y, gain, radius+23, biteLabels(c.kind,c.amount))
+    floating('+' + Math.round(gain) + ' kcal', zoomX(c.x), zoomY(c.y), gain, radius+23, biteLabels(c.kind,c.amount))
     if (game.blocked || game.ended) {
       down = waiting = false
       mouth.hidden = true
@@ -906,15 +929,15 @@ function drawMouth(aiming: boolean) {
   const c = chewing,
     focus = bite ?? c
   const recent=recentAim && performance.now()<recentAim.until && held>=0 ? recentAim : null
-  mouth.hidden = rotating || guide.open || menu.open || game.ended || (!aiming && !focus && !recent)
+  mouth.hidden = rotating || !!pinch || guide.open || menu.open || game.ended || (!aiming && !focus && !recent)
   const alert=$('choke')
-  alert.hidden=!game.running||!game.blocked||rotating||guide.open||menu.open
+  alert.hidden=!game.running||!game.blocked||rotating||guide.open||menu.open||!!pinch
   if(!alert.hidden){
     const label=game.endless?tr('噎住了！稍等或喝可乐','Blocked! Wait or drink cola'):tr('噎住了！快喝水','Blocked! Drink water')
     if(alert.textContent!==label)alert.textContent=label
-    const point=aiming?pointer:recentAim
-    const ax=point?.x??W/2, ay=point?.y??H*.4
-    const radius=height*layout[0][2]*.18
+    const ax=aiming?pointer.x:recentAim?zoomX(recentAim.x):W/2,
+      ay=aiming?pointer.y:recentAim?zoomY(recentAim.y):H*.4
+    const radius=height*layout[0][2]*.18*magnify
     const below=ay+radius+47
     alert.style.left=Math.max(98,Math.min(W-98,ax))+'px'
     alert.style.top=Math.max(24,below<H*.73?below:ay-radius-44)+'px'
@@ -922,8 +945,8 @@ function drawMouth(aiming: boolean) {
   if (mouth.hidden) return
   // Keep feedback at the last bite on touch release or when a hole opens under the pointer.
   const anchor=focus ?? recent
-  const x=aiming ? pointer.x : anchor!.x, y=aiming ? pointer.y : anchor!.y
-  const scale = aiming ? foods[held].scale.x : layout[0][2] * 0.154
+  const x=aiming ? pointer.x : zoomX(anchor!.x), y=aiming ? pointer.y : zoomY(anchor!.y)
+  const scale = (aiming ? foods[held].scale.x : layout[0][2] * 0.154) * magnify
   mouth.style.left = x + 'px'
   mouth.style.top = y + 'px'
   mouth.style.width = 2 * width * scale + 'px'
@@ -956,8 +979,39 @@ function drawMouth(aiming: boolean) {
   jaw.style.transform = 'scaleY(' + opening + ')'
 }
 canvas.oncontextmenu = (e) => e.preventDefault()
+const activeTouches = new Map<number, { x: number; y: number }>()
+let pinch: { distance: number; magnify: number } | null = null
+function pinchDistance() {
+  const [a, b] = [...activeTouches.values()]
+  return Math.hypot(a.x - b.x, a.y - b.y)
+}
+function startPinch() {
+  const distance = pinchDistance()
+  if (!Number.isFinite(distance) || distance < 1) return
+  cancel()
+  recentAim = null
+  pinch = { distance, magnify }
+}
+canvas.addEventListener(
+  'wheel',
+  (e) => {
+    if (lobby.open || guide.open || menu.open || game.ended) return
+    e.preventDefault()
+    const delta = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 100 : e.deltaY
+    setMagnify(magnify * Math.exp(-delta * 0.0015))
+  },
+  { passive: false },
+)
 canvas.onpointerdown = (e) => {
-  if (guide.open || menu.open || game.ended || !e.isPrimary) return
+  if (guide.open || menu.open || game.ended || lobby.open) return
+  if (e.pointerType === 'touch') activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY })
+  if (!e.isPrimary) {
+    if (e.pointerType === 'touch' && activeTouches.size === 2) {
+      try { canvas.setPointerCapture(e.pointerId) } catch {}
+      startPinch()
+    }
+    return
+  }
   wake()
   control(e.clientX, e.clientY)
   canvas.setPointerCapture(e.pointerId)
@@ -982,6 +1036,14 @@ canvas.onpointerdown = (e) => {
   if (!touch) chomp()
 }
 canvas.onpointermove = (e) => {
+  if (e.pointerType === 'touch' && activeTouches.has(e.pointerId)) activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY })
+  if (pinch) {
+    if (activeTouches.size >= 2) {
+      const distance = pinchDistance()
+      if (distance > 1) setMagnify((pinch.magnify * distance) / pinch.distance)
+    }
+    return
+  }
   if (!e.isPrimary) return
   control(e.clientX, e.clientY)
   if (touch && down && held >= 0 && Math.hypot(e.clientX - startX, e.clientY - startY) > 9) {
@@ -996,14 +1058,27 @@ canvas.onpointermove = (e) => {
   lastX = e.clientX
   lastY = e.clientY
 }
+function forgetPointer(e: PointerEvent) {
+  if (e.pointerType !== 'touch') return
+  activeTouches.delete(e.pointerId)
+  if (activeTouches.size < 2) pinch = null
+}
 canvas.onpointerup = (e) => {
+  forgetPointer(e)
   if (!e.isPrimary) return
   if (waiting && !rotating) chomp()
   rotating = down = waiting = false
   if (e.pointerType !== 'mouse') control(-900, -900)
 }
-canvas.onpointercancel = cancel
-window.addEventListener('blur', cancel)
+canvas.onpointercancel = (e) => {
+  forgetPointer(e)
+  cancel()
+}
+window.addEventListener('blur', () => {
+  activeTouches.clear()
+  pinch = null
+  cancel()
+})
 window.addEventListener('keydown', (e) => {
   if (e.key === 'F3') {
     debug = !debug
@@ -1156,6 +1231,9 @@ function reset(s: number, stage = game.stage) {
   shadows.forEach((shadow, i) => shadow.visible = i < layout.length)
 
   zoom = 1
+  setMagnify(1)
+  activeTouches.clear()
+  pinch = null
   preparation?.food.dispose()
   preparation = undefined
   for (const f of templates) f?.dispose()
@@ -1200,6 +1278,7 @@ let concluded = 0,
 function conclude(t: number) {
   if (!concluded) {
     concluded = t
+    magnify = 1
     chewing = null
     cancel()
     held = -1
@@ -1368,9 +1447,9 @@ function frame(t: number) {
       if (game.ended) conclude(t)
     }
   }
-  const hover = game.ended || rotating || guide.open || menu.open ? -1 : target()
+  const hover = game.ended || rotating || pinch || guide.open || menu.open ? -1 : target()
   drawMouth(held >= 0 && hover === held)
-  canvas.style.cursor = rotating
+  canvas.style.cursor = rotating || pinch
     ? 'grabbing'
     : hover < 0
       ? 'default'
@@ -1396,15 +1475,7 @@ function frame(t: number) {
     }
   }
   drawUI(t)
-  if (game.ended) {
-    camera.zoom = zoom
-    camera.updateProjectionMatrix()
-    $('rail').style.transform = $('plates').style.transform = 'scale(' + zoom + ')'
-  } else if (camera.zoom !== 1) {
-    camera.zoom = 1
-    camera.updateProjectionMatrix()
-    $('rail').style.transform = $('plates').style.transform = ''
-  }
+  applyViewZoom()
   renderer.render(scene, camera)
   if (game.endless && !game.ended && !menu.open && !guide.open) prepareNextDish()
   requestAnimationFrame(frame)
@@ -1413,6 +1484,7 @@ function showHome() {
   cancel()
   end.close()
   camera.zoom = 1
+  magnify = 1
   $('rail').style.transform = $('plates').style.transform = ''
   updateReceipt()
   special.restore()
@@ -1542,8 +1614,9 @@ if(location.hash!=='#test'){
 }
 if (location.hash === '#test')
   Object.assign(window, {
-    check: () => ({ game, foods, layout, held, places, bite, chewing, fps, seed, renderer, departures }),
+    check: () => ({ game, foods, layout, held, places, bite, chewing, fps, seed, renderer, departures, magnify, camera, target, control }),
     select,
     reset,
+    setMagnify,
   })
 requestAnimationFrame(frame)

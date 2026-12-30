@@ -19,7 +19,7 @@
 
 ## 玩法
 
-1. 点击餐盘拿起食物，按住右键（触屏拖动）旋转观察。
+1. 点击餐盘拿起食物，按住右键（触屏拖动）旋转观察；滚轮或双指捏合可以放大缩小食物，准星和判定范围同步缩放。
 2. 移动准星到想下口的位置，左键单击咬一口，按住连续咬。嘴形准星的轮廓是咀嚼 / 吞咽进度（橙色咀嚼、青色吞咽），准星内的半透明液面是食道负荷。
 3. 咬下后要完成咀嚼和吞咽才计入热量，只有吞下去的才算数。期间可以换盘或旋转，不能继续咬。
 4. 食道负荷随固体食物上升，快满时准星变橙 / 红并会噎住。太硬的食物会牙疼，辣的会拖慢下一口。咬到骨头只留浅痕、碎屑和碰撞声，不计分。
@@ -94,7 +94,7 @@ npm run build   # 类型检查 + 构建 index.html / dist/index.html
 npm test        # 规则与浏览器交互测试，需要本机 Chrome
 ```
 
-其他测试：`node ending.test.mjs`（片头、跳过与通关提示）、`node music.test.mjs`（离线音频，使用 Edge）、`node plates.test.mjs`、`node settings.test.mjs`。完整规则、数值和验证记录见 [docs/GAMEPLAY.zh.md](docs/GAMEPLAY.zh.md)。
+其他测试：`node ending.test.mjs`（片头、跳过与通关提示）、`node music.test.mjs`（离线音频，使用 Edge）、`node plates.test.mjs`、`node settings.test.mjs`、`node zoom.test.mjs`（滚轮、双指缩放与判定同步）。完整规则、数值和验证记录见 [docs/GAMEPLAY.zh.md](docs/GAMEPLAY.zh.md)。
 
 ## 健康提示与致谢
 
