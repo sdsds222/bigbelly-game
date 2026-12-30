@@ -4,7 +4,7 @@
 
 一口咬开，看看里面藏着什么；在限定时间内，把热量吃到最高。
 
-在线游玩：https://github.com/sdsds222/bigbelly-game
+在线游玩：https://sdsds222.github.io/bigbelly-game/
 
 ![大胃袋模拟器主菜单](pictures/menu-zh.png)
 
