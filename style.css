@@ -9,6 +9,9 @@
 }
 * {
   box-sizing: border-box;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -19,6 +22,7 @@ body {
   touch-action: none;
   background: #110e1b;
 }
+#world { touch-action: none; }
 canvas {
   position: absolute;
   inset: 0;

@@ -62,7 +62,7 @@
   <button id="aboutButton"><span aria-hidden="true">ⓘ</span> 关于</button>
   <button id="langButton"><span aria-hidden="true">语言</span> Language</button>
  </div>
- <small id="copyright">v0.1.0 · © 2026 sdsds222</small>
+ <small id="copyright">v0.1.1 · © 2026 sdsds222</small>
  <div id="labCorner" aria-hidden="true"></div>
  <button hidden id="labButton">实验</button>
  <div class="receipt"><span id="progress"></span><span id="record"></span></div>

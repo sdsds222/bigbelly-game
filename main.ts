@@ -964,7 +964,14 @@ function drawMouth(aiming: boolean) {
   }
   jaw.style.transform = 'scaleY(' + opening + ')'
 }
-canvas.oncontextmenu = (e) => e.preventDefault()
+// Prevent WebView selection and callouts without suppressing menu taps or scrolling.
+for (const eventName of ['selectstart', 'contextmenu', 'dragstart']) {
+  document.addEventListener(eventName, (e) => e.preventDefault(), true)
+}
+// Food controls use pointer events, including drag and pinch.
+canvas.addEventListener('touchstart', (e) => {
+  if (e.cancelable) e.preventDefault()
+}, { passive: false })
 const activeTouches = new Map<number, { x: number; y: number }>()
 let pinch: { distance: number; magnify: number } | null = null
 function pinchDistance() {
