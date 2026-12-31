@@ -4,6 +4,8 @@
 
 [在线游玩](https://sdsds222.github.io/bigbelly-game/) · [B 站即玩](https://www.bilibili.com/toy/IEDQmHDBPww2mH9Z/index.html) · [itch.io](https://sdsds222.itch.io/big-belly-simulator) · [游戏截图](pictures/)
 
+**实机演示** · [B 站](https://www.bilibili.com/video/BV1Sb2mzDELC) · [YouTube](https://www.youtube.com/watch?v=GupPLncZ2w4)
+
 《大胃袋模拟器》是一款用 Three.js 开发的 3D 进食策略游戏。闯关时，你要在有限的时间和胃容量内，尽可能多地获取热量。拿起食物，转动、放大，选好位置咬下去。每一口都会留下缺口，露出新的断面。是沿着眼前的食材继续咬，还是换一盘？这取决于每一口能得到多少热量，又要花多久才能咽下。
 
 **57 道菜品 · 5 家餐厅 · 15 个关卡 · 无尽模式**

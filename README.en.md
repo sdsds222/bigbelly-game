@@ -4,6 +4,8 @@
 
 [Play online](https://sdsds222.github.io/bigbelly-game/) · [Bilibili Toy](https://www.bilibili.com/toy/IEDQmHDBPww2mH9Z/index.html) · [itch.io](https://sdsds222.itch.io/big-belly-simulator) · [Screenshots](pictures/)
 
+**Gameplay video** · [YouTube](https://www.youtube.com/watch?v=GupPLncZ2w4) · [Bilibili](https://www.bilibili.com/video/BV1Sb2mzDELC)
+
 Big Belly Simulator is a 3D strategy game built with Three.js. In the campaign, your goal is to score as many calories as possible before you run out of time or stomach space. Pick up a dish, rotate it, zoom in and take a bite anywhere you like. Each bite carves away part of the model and reveals a fresh cross-section. What you see helps you decide where to bite next, when to switch dishes and how to make the most of your remaining stomach space.
 
 **57 dishes · 5 restaurants · 15 campaign stages · Endless mode**
